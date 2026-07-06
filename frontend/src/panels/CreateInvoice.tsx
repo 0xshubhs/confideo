@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { useWallet } from "../wallet";
 import { ActionButton, Banner, Card, Field, TxLink } from "../components/ui";

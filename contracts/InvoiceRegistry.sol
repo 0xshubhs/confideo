@@ -50,12 +50,12 @@ contract InvoiceRegistry is ZamaEthereumConfig, Ownable2Step, ReentrancyGuard {
     // ---- Compliance policy ----
     uint64 public disclosureThreshold; // amounts strictly greater than this are disclosed to the auditor
     address public auditor;
-    mapping(address account => bool) public flaggedCounterparty; // plaintext flag -> always disclose to auditor
+    mapping(address account => bool) private _flaggedCounterparty; // private watchlist — not world-readable (tipping-off)
 
     event InvoiceCreated(uint256 indexed id, address indexed supplier, address indexed buyer);
     event InvoicePaid(uint256 indexed id, address indexed supplier, address indexed buyer);
     event AuditPolicySet(uint64 disclosureThreshold, address indexed auditor);
-    event CounterpartyFlagged(address indexed account, bool flagged);
+    event CounterpartyPolicyUpdated();
 
     error ZeroAddress();
     error SelfInvoice();
@@ -64,6 +64,7 @@ contract InvoiceRegistry is ZamaEthereumConfig, Ownable2Step, ReentrancyGuard {
     error UnknownInvoice(uint256 id);
     error PolicyNotSet();
     error SupplierNotVerified(address supplier);
+    error NotAuthorized();
 
     /// @param token_ The deployed CompliantConfidentialToken used for settlement.
     /// @param initialOwner The registry operator/owner (sets policy, manages flags).
@@ -88,8 +89,17 @@ contract InvoiceRegistry is ZamaEthereumConfig, Ownable2Step, ReentrancyGuard {
     ///         auditor in full, regardless of the threshold (e.g. sanctions/EDD subject).
     function flagCounterparty(address account, bool flagged) external onlyOwner {
         if (account == address(0)) revert ZeroAddress();
-        flaggedCounterparty[account] = flagged;
-        emit CounterpartyFlagged(account, flagged);
+        _flaggedCounterparty[account] = flagged;
+        emit CounterpartyPolicyUpdated();
+    }
+
+    /// @notice Read a counterparty's flag. Restricted to the owner and the auditor so the watchlist
+    ///         is NOT world-readable on-chain (avoids tipping off a flagged party). The `flagged` bool
+    ///         set via {flagCounterparty} still appears in that tx's calldata; move to an encrypted
+    ///         `externalEbool` input to also close that channel.
+    function isFlagged(address account) external view returns (bool) {
+        if (msg.sender != owner() && msg.sender != auditor) revert NotAuthorized();
+        return _flaggedCounterparty[account];
     }
 
     // ---------------------------------------------------------------------
@@ -168,7 +178,7 @@ contract InvoiceRegistry is ZamaEthereumConfig, Ownable2Step, ReentrancyGuard {
         // ternary is legal; the threshold comparison is encrypted and resolved with FHE.select.
         // Auditor decrypts: flagged buyer -> full amount; unflagged & amount>threshold -> full amount;
         // unflagged & amount<=threshold -> 0. The auditor ACL grant below is UNCONDITIONAL.
-        bool flagged = flaggedCounterparty[inv.buyer];
+        bool flagged = _flaggedCounterparty[inv.buyer];
         ebool over = FHE.gt(sent, FHE.asEuint64(disclosureThreshold));
         euint64 disclosed = flagged ? sent : FHE.select(over, sent, FHE.asEuint64(0));
         FHE.allowThis(disclosed);

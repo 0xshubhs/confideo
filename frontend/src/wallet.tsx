@@ -1,3 +1,5 @@
+"use client";
+
 import { BrowserProvider, type Eip1193Provider, type JsonRpcSigner } from "ethers";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CHAIN_ID, SEPOLIA_PARAMS } from "./config";
@@ -19,6 +21,8 @@ type WalletState = {
 const Ctx = createContext<WalletState | null>(null);
 
 function getEth(): (Eip1193Provider & { on?: (e: string, cb: () => void) => void; removeListener?: (e: string, cb: () => void) => void }) | undefined {
+  // Guard for SSR/prerender — window is undefined on the server.
+  if (typeof window === "undefined") return undefined;
   return (window as unknown as { ethereum?: Eip1193Provider }).ethereum as never;
 }
 

@@ -26,9 +26,11 @@ const SEPOLIA_RPC_URL: string =
 const config: HardhatUserConfig = {
   defaultNetwork: "hardhat",
   namedAccounts: {
+    // When a single PRIVATE_KEY is supplied (redeploy from one wallet), all roles collapse to it
+    // so the tester can act as owner + auditor and decrypt every disclosure with one key.
     deployer: 0,
-    complianceOfficer: 1,
-    auditor: 2,
+    complianceOfficer: 0,
+    auditor: 0,
   },
   etherscan: {
     // Single string => Etherscan V2 multichain endpoint (the per-network object form is V1, now deprecated).
@@ -56,13 +58,11 @@ const config: HardhatUserConfig = {
       url: "http://localhost:8545",
     },
     sepolia: {
-      accounts: {
-        mnemonic: MNEMONIC,
-        path: "m/44'/60'/0'/0/",
-        count: 10,
-      },
+      accounts: process.env.PRIVATE_KEY
+        ? [process.env.PRIVATE_KEY]
+        : { mnemonic: MNEMONIC, path: "m/44'/60'/0'/0/", count: 10 },
       chainId: 11155111,
-      url: SEPOLIA_RPC_URL,
+      url: process.env.SEPOLIA_RPC_URL || SEPOLIA_RPC_URL,
     },
   },
   paths: {

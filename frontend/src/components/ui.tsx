@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, type ReactNode } from "react";
 import { EXPLORER } from "../config";
 import { shortAddr } from "../lib/format";

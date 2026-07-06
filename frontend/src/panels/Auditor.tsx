@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "../wallet";
 import { AddressTag, Banner, Card, Pill, Reveal } from "../components/ui";
