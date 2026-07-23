@@ -141,15 +141,15 @@ npx hardhat --network localhost confideo:audit    --id 0        # auditor sees 0
 
 ## Frontend
 
-A React + Vite dApp (`frontend/`) using `@zama-fhe/relayer-sdk` (`/web`) for in-browser encryption and
+A React + Next.js dApp (`frontend/`) using `@zama-fhe/relayer-sdk` (`/web`) for in-browser encryption and
 user-decryption. Tabs: **Create Invoice** (supplier) · **My Invoices** (decrypt + buyer's four-state
 Approve→Pay) · **Auditor** (decrypt the gated disclosure) · **Admin** (attest, mint, audit policy, flags).
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env        # paste the deployed addresses (VITE_INVOICE_REGISTRY, VITE_TOKEN, VITE_ATTESTATION_REGISTRY)
-npm run dev
+cp .env.example .env.local  # paste the deployed addresses (NEXT_PUBLIC_INVOICE_REGISTRY, NEXT_PUBLIC_TOKEN, NEXT_PUBLIC_ATTESTATION_REGISTRY)
+npm run dev                 # serves on http://localhost:3001
 ```
 
 ### Deploy to Sepolia

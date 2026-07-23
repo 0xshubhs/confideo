@@ -50,7 +50,8 @@ contract InvoiceRegistry is ZamaEthereumConfig, Ownable2Step, ReentrancyGuard {
     // ---- Compliance policy ----
     uint64 public disclosureThreshold; // amounts strictly greater than this are disclosed to the auditor
     address public auditor;
-    mapping(address account => bool) private _flaggedCounterparty; // private watchlist — not world-readable (tipping-off)
+    // private watchlist — not world-readable (tipping-off)
+    mapping(address account => bool) private _flaggedCounterparty;
 
     event InvoiceCreated(uint256 indexed id, address indexed supplier, address indexed buyer);
     event InvoicePaid(uint256 indexed id, address indexed supplier, address indexed buyer);
